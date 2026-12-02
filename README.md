@@ -102,3 +102,8 @@ I tested how often the local LLM (Qwen3-14B) picks the right query, using 72 lab
 **Caveat:** the prompt was improved while looking at these questions, so the next step is testing on fresh, unseen ones.
 
 Average answer time: about 3 seconds per question, running locally.
+
+### Fresh unseen questions
+To check the prompt fix wasn't just fitted to the test, I wrote 13 new questions after the fix and didn't change anything afterwards: **12/13 (92%)**.
+
+The only miss: "40 **or more** mutations" became "more than **40**". That's an off-by-one, the same kind of error as the one miss in the hard set. **Lesson:** don't ask the LLM to do arithmetic on boundaries. The next fix is in code (an inclusive "at least" option on the tool), not in the prompt.
