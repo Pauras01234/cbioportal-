@@ -1,8 +1,12 @@
-import subprocess
 import json
 import logging
-import argparse
+import os
 import re
+import urllib.request
+
+# LM Studio runs a local server that speaks the OpenAI chat API
+LLM_URL = os.getenv("LLM_URL", "http://localhost:1234/v1/chat/completions")
+DEFAULT_MODEL = os.getenv("LLM_MODEL", "qwen")
 
 from data_queries import (
     get_top_mutated_genes,
@@ -15,11 +19,6 @@ from data_queries import (
     get_average_age_at_diagnosis,
     get_patient_count_by_stage,
 )
-
-parser = argparse.ArgumentParser(description="cbio LLM-driven chatbot")
-parser.add_argument("--model", default="phi", help="Ollama model name")
-parser.add_argument("--timeout", type=int, default=180, help="LLM timeout in seconds")
-args = parser.parse_args()
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -102,26 +101,28 @@ Query: "Patient count by tumor stage"
 Response: {"tool":"get_patient_count_by_stage","args":{}}
 
 IMPORTANT: Output only the JSON object, nothing else.
+/no_think
 """
-        + "\n" + query + "\n"
     )
-    llm_input = json.dumps([prompt, query])
+    body = json.dumps({
+        "model": model,
+        "messages": [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": query},
+        ],
+        "temperature": 0,  # same question -> same tool choice
+    }).encode("utf-8")
+    req = urllib.request.Request(LLM_URL, data=body, headers={"Content-Type": "application/json"})
     try:
-        proc = subprocess.run(
-            ["ollama", "run", "--format=json", model, llm_input],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            encoding="utf-8",
-            timeout=timeout,
-        )
-        if proc.stderr:
-            logger.warning(proc.stderr.strip())
-        raw = proc.stdout.strip()
-        if not raw:
-            return None
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = json.load(resp)["choices"][0]["message"]["content"].strip()
+        # Qwen3 may "think" first inside <think>...</think>: drop that, then keep only the {...} part
+        raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.S).strip()
         start = raw.find("{")
-        end   = raw.rfind("}") + 1
+        end = raw.rfind("}") + 1
+        if start == -1 or end == 0:
+            logger.warning("LLM returned no JSON: %r", raw[:200])
+            return None
         payload = json.loads(raw[start:end])
         logger.info("🔍 LLM payload: %r", payload)
         return payload
@@ -130,16 +131,16 @@ IMPORTANT: Output only the JSON object, nothing else.
         return None
 
 
-def handle_query(raw: str) -> str:
-   
+def handle_query(raw: str, model: str = DEFAULT_MODEL, timeout: int = 180) -> str:
+    """Route a plain-English question: regex fallback first, then the local LLM."""
     query = raw.lstrip("> ").strip()
 
-    
+    # Fast path: common questions are matched with regex, no LLM call needed
     tool, tool_args = fallback_parse(query)
 
-    
+    # Slow path: ask the local LLM to pick a tool
     if tool is None:
-        resp = call_llm(query, args.model, args.timeout) or {}
+        resp = call_llm(query, model, timeout) or {}
         low = {k.lower(): v for k, v in resp.items()}
         tool = low.get("tool")
         tool_args = low.get("args", {})
@@ -178,12 +179,3 @@ def handle_query(raw: str) -> str:
     except Exception as e:
         logger.error("Error running %s: %s", tool, e)
         return f"❗️ Error ({tool}): {e}"
-
-# ── REPL ─────────────────────────────────────────────────────────────────────────
-if __name__ == "__main__":
-    print("cbio LLM-driven chatbot. Type queries, or 'quit' to exit.")
-    while True:
-        raw = input("> ")
-        if raw.lower().startswith(("quit", "exit")):
-            break
-        print(handle_query(raw), "\n")

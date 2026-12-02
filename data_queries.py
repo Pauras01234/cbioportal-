@@ -1,17 +1,11 @@
-import mysql.connector
+import sqlite3
 from typing import List
 
-# Database connection config
-DB_CONFIG = {
-    "host": "localhost",
-    "user": "cbio_user",
-    "password": "rootpass",    
-    "database": "cbio_luad"
-}
+from db_config import DB_PATH
 
 def _get_conn():
-    """Helper: get a new MySQL connection."""
-    return mysql.connector.connect(**DB_CONFIG)
+    """Helper: open the SQLite database file."""
+    return sqlite3.connect(DB_PATH)
 
 def get_top_mutated_genes(n: int) -> List[str]:
     """Return the top n genes by mutation count."""
@@ -21,7 +15,7 @@ def get_top_mutated_genes(n: int) -> List[str]:
         FROM mutations
         GROUP BY gene
         ORDER BY COUNT(*) DESC
-        LIMIT %s
+        LIMIT ?
     """, (n,))
     genes = [row[0] for row in cur.fetchall()]
     cn.close()
@@ -35,7 +29,7 @@ def get_least_mutated_genes(n: int) -> List[str]:
         FROM mutations
         GROUP BY gene
         ORDER BY COUNT(*) ASC
-        LIMIT %s
+        LIMIT ?
     """, (n if n > 0 else 10,))  
     genes = [row[0] for row in cur.fetchall()]
     cn.close()
@@ -47,7 +41,7 @@ def get_mutation_count_for_gene(gene: str) -> int:
     cur.execute("""
         SELECT COUNT(*)
         FROM mutations
-        WHERE UPPER(gene) = UPPER(%s)
+        WHERE UPPER(gene) = UPPER(?)
     """, (gene,))
     count = cur.fetchone()[0]
     cn.close()
@@ -60,7 +54,7 @@ def get_genes_with_mutation_count_greater_than(threshold: int) -> List[str]:
         SELECT gene
         FROM mutations
         GROUP BY gene
-        HAVING COUNT(*) > %s
+        HAVING COUNT(*) > ?
     """, (threshold,))
     genes = [row[0] for row in cur.fetchall()]
     cn.close()
@@ -80,7 +74,7 @@ def get_mutation_types_for_gene(gene: str) -> List[str]:
     cur.execute("""
         SELECT DISTINCT mutation_type
         FROM mutations
-        WHERE UPPER(gene) = UPPER(%s)
+        WHERE UPPER(gene) = UPPER(?)
     """, (gene,))
     types = [row[0] for row in cur.fetchall()]
     cn.close()
@@ -92,7 +86,7 @@ def get_mrna_expression(gene: str) -> float:
     cur.execute("""
         SELECT expression_value
         FROM mrna_expression
-        WHERE UPPER(gene) = UPPER(%s)
+        WHERE UPPER(gene) = UPPER(?)
         LIMIT 1
     """, (gene,))
     res = cur.fetchone()
@@ -100,6 +94,8 @@ def get_mrna_expression(gene: str) -> float:
     if not res:
         raise KeyError(f"No expression data for gene '{gene}'")
     return float(res[0])
+
+
 def get_average_age_at_diagnosis() -> float:
     """
     Return the average age at diagnosis across all patients.

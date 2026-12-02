@@ -1,83 +1,74 @@
-# cBioPortal Chatbot
+# cBioPortal Lung Cancer Chatbot
 
-An LLM-powered chatbot that understands natural language questions and analyzes **LUAD (Lung Adenocarcinoma)** mutation and clinical data from cBioPortal.
+My MSc thesis project (Genomic Data Science, University of Galway): a chatbot that lets researchers ask plain-English questions about **lung adenocarcinoma (LUAD)** mutation and clinical data from cBioPortal.
 
-Built using:
+It runs fully offline: a local LLM (originally **Phi** via Ollama, now **Qwen** via **LM Studio**) reads the question and picks the right SQL query to run against a **SQLite** database.
 
-- Local LLM (Mistral or Phi via Ollama)
-- Python
-- LUAD clinical + mutation dataset
+## How it works
 
----
-
-# Project Structure
-
-- `data/` - Processed mutation & expression files  
-- `luad_tcga/` - Extracted mutation & clinical TSV files  
-- `luad_tcga.tar` - Compressed archive of LUAD dataset  
-- `chatbot.py` - Main chatbot runner  
-- `llm_handler.py` - Parses user queries with local LLM  
-- `data_loader.py` - Loads and preprocesses LUAD data  
-- `data_queries.py` - Answers questions using the data  
-- `db_config.py` - Database config (if applicable)  
-- `test.py` - CLI test for chatbot  
-- `test_llm_handler.py` - LLM parser unit tests  
-
----
-
-# How to Run
-
-1. **Clone the repo**:
-
-```bash
-git clone https://github.com/Pauras01234/cbioportal-
-cd cbioportal-
+```
+question ──► regex fallback ──match──► SQL query (SQLite) ──► answer
+                 │ no match
+                 ▼
+          local LLM (Qwen) picks a tool, replies in JSON
+          {"tool": "get_top_mutated_genes", "args": {"n": 5}}
 ```
 
-2. **Install requirements**:
+- **Data:** the TCGA LUAD study downloaded from [cBioPortal](https://www.cbioportal.org/study/summary?id=luad_tcga), loaded into SQLite (originally MySQL; moved to SQLite so the project runs with zero setup).
+- **LLM as a router:** the model doesn't answer from memory. It chooses one of 9 query functions, so every answer comes from the real data.
+- **Regex fallback:** common questions are matched before calling the LLM. The local model was slow on my hardware and sometimes returned invalid JSON, so this made the bot faster and more reliable.
 
-```bash
-pip install -r requirements.txt
-```
+## Example questions
 
-3. **Run the chatbot**:
+| Question | What it runs |
+|---|---|
+| Top 10 mutated genes | `get_top_mutated_genes(10)` |
+| Top 5 least mutated genes | `get_least_mutated_genes(5)` |
+| Mutation count for EGFR | `get_mutation_count_for_gene("EGFR")` |
+| Mutation types for TP53 | `get_mutation_types_for_gene("TP53")` |
+| Genes with more than 50 mutations | `get_genes_with_mutation_count_greater_than(50)` |
+| How many patients | `get_total_patients()` |
+| mRNA expression of TP53 | `get_mrna_expression("TP53")` |
+| Average age at diagnosis | `get_average_age_at_diagnosis()` |
+| Patient count by tumor stage | `get_patient_count_by_stage()` |
 
-```bash
-python chatbot.py
-```
+## Project files
 
-4. **Sample queries**:
+| File | Purpose |
+|---|---|
+| `chatbot.py` | Start here: the chat loop |
+| `llm_handler.py` | Regex fallback + LLM tool selection (LM Studio API) |
+| `load_data.py` | Loads the cBioPortal study files into the database |
+| `data_queries.py` | The SQL query functions |
+| `db_config.py` | Database file location |
 
-- `Top 10 mutated genes`
-- `How many patients have EGFR mutations?`
-- `mRNA expression of TP53`
-- `Genes with more than 50 mutations`
+## Database tables expected
 
----
+| Table | Columns used |
+|---|---|
+| `mutations` | `gene`, `patient_id`, `mutation_type` |
+| `mrna_expression` | `gene`, `expression_value` |
+| `clinical_patient` | `age_at_diagnosis`, `tumor_stage` |
 
-# Features
+## Run it
 
-- Understands plain English questions
-- Handles gene mutation counts, top genes, expression summaries, and patient stats
-- Runs offline using a local LLM
+1. **Install:** Python and [LM Studio](https://lmstudio.ai) with a Qwen model. No database server needed.
+2. **Get the data:** download [luad_tcga.tar.gz](https://cbioportal-datahub.s3.amazonaws.com/luad_tcga.tar.gz) and extract it into `Data/`:
+   ```bash
+   tar -xzf luad_tcga.tar.gz -C Data
+   ```
+3. **Load it:**
+   ```bash
+   python load_data.py      # standard library only, nothing to pip install
+   ```
+4. **Start LM Studio's local server** (Developer tab → Start Server) with your Qwen model loaded.
+5. **Chat:**
+   ```bash
+   python chatbot.py --model qwen3-14b
+   ```
 
----
+## Next steps
+- Version 2: query the live cBioPortal REST API instead of a static download
+- Support more than one cancer study
 
-# Data Source
-
-- Study: LUAD (Lung Adenocarcinoma, TCGA)
-- Source: [https://www.cbioportal.org/study/summary?id=luad_tcga](https://www.cbioportal.org/study/summary?id=luad_tcga)
-
----
-
-# Author
-
-**Pauras Raut**  
-MSc in Genomic Data Science  
-[LinkedIn Profile](https://www.linkedin.com/in/pauras-raut-369a511aa/)
-
----
-
-## 📄 License
-
-Open-source under the [MIT License](https://opensource.org/licenses/MIT)
+**Author:** Pauras Raut · [LinkedIn](https://www.linkedin.com/in/pauras-raut-369a511aa/)
