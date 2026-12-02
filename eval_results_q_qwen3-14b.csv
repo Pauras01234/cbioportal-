@@ -1,0 +1,51 @@
+question,category,expected,got_tool,got_args,correct,seconds
+What are the 5 most frequently mutated genes?,get_top_mutated_genes,get_top_mutated_genes {'n': 5},get_top_mutated_genes,"{""n"": 5}",True,3.1
+Show me the ten genes with the most mutations,get_top_mutated_genes,get_top_mutated_genes {'n': 10},get_top_mutated_genes,"{""n"": 10}",True,3.1
+Which 3 genes mutate the most in this lung cancer dataset?,get_top_mutated_genes,get_top_mutated_genes {'n': 3},get_top_mutated_genes,"{""n"": 3}",True,3.1
+List the top twenty mutated genes,get_top_mutated_genes,get_top_mutated_genes {'n': 20},get_top_mutated_genes,"{""n"": 20}",True,3.1
+I need the 7 genes that carry the highest number of mutations,get_top_mutated_genes,get_top_mutated_genes {'n': 7},get_top_mutated_genes,"{""n"": 7}",True,3.1
+give me 15 most mutated genes pls,get_top_mutated_genes,get_top_mutated_genes {'n': 15},get_top_mutated_genes,"{""n"": 15}",True,3.1
+Which 5 genes have the fewest mutations?,get_least_mutated_genes,get_least_mutated_genes {'n': 5},get_least_mutated_genes,"{""n"": 5}",True,3.1
+Show the ten least frequently mutated genes,get_least_mutated_genes,get_least_mutated_genes {'n': 10},get_least_mutated_genes,"{""n"": 10}",True,3.1
+What are the 3 rarest mutated genes?,get_least_mutated_genes,get_least_mutated_genes {'n': 3},get_least_mutated_genes,"{""n"": 3}",True,3.2
+List 8 genes with the lowest mutation counts,get_least_mutated_genes,get_least_mutated_genes {'n': 8},get_least_mutated_genes,"{""n"": 8}",True,3.1
+bottom 20 genes by number of mutations,get_least_mutated_genes,get_least_mutated_genes {'n': 20},get_least_mutated_genes,"{""n"": 20}",True,3.1
+How many mutations does EGFR have?,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'EGFR'},get_mutation_count_for_gene,"{""gene"": ""EGFR""}",True,3.3
+How often is KRAS mutated?,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'KRAS'},get_mutation_count_for_gene,"{""gene"": ""KRAS""}",True,3.2
+Count the TP53 mutations,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'TP53'},get_mutation_count_for_gene,"{""gene"": ""TP53""}",True,3.2
+What's the number of STK11 mutations in the data?,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'STK11'},get_mutation_count_for_gene,"{""gene"": ""STK11""}",True,3.2
+how many times is keap1 mutated,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'KEAP1'},get_mutation_count_for_gene,"{""gene"": ""KEAP1""}",True,3.2
+Is BRAF mutated a lot? Give me the count,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'BRAF'},get_mutation_count_for_gene,"{""gene"": ""BRAF""}",True,3.3
+number of ALK mutations?,get_mutation_count_for_gene,get_mutation_count_for_gene {'gene': 'ALK'},get_mutation_count_for_gene,"{""gene"": ""ALK""}",True,3.1
+Which genes have more than 100 mutations?,get_genes_with_mutation_count_greater_than,get_genes_with_mutation_count_greater_than {'x': 100},get_genes_with_mutation_count_greater_than,"{""x"": 100}",True,3.3
+List genes mutated over 50 times,get_genes_with_mutation_count_greater_than,get_genes_with_mutation_count_greater_than {'x': 50},get_genes_with_mutation_count_greater_than,"{""x"": 50}",True,3.2
+Show every gene with a mutation count above 200,get_genes_with_mutation_count_greater_than,get_genes_with_mutation_count_greater_than {'x': 200},get_genes_with_mutation_count_greater_than,"{""x"": 200}",True,3.3
+genes exceeding 75 mutations,get_genes_with_mutation_count_greater_than,get_genes_with_mutation_count_greater_than {'x': 75},get_genes_with_mutation_count_greater_than,"{""x"": 75}",True,3.2
+Find genes that are mutated more than 150 times,get_genes_with_mutation_count_greater_than,get_genes_with_mutation_count_greater_than {'x': 150},get_genes_with_mutation_count_greater_than,"{""x"": 150}",True,3.3
+What genes cross the 30-mutation mark?,get_genes_with_mutation_count_greater_than,get_genes_with_mutation_count_greater_than {'x': 30},get_genes_with_mutation_count_greater_than,"{""x"": 30}",True,3.2
+How many patients are in the dataset?,get_total_patients,get_total_patients {},get_total_patients,{},True,3.1
+What's the total number of patients?,get_total_patients,get_total_patients {},get_total_patients,{},True,2.9
+How many people were sequenced in this study?,get_total_patients,get_total_patients {},get_total_patients,{},True,2.9
+patient count?,get_total_patients,get_total_patients {},get_total_patients,{},True,2.9
+How big is the cohort?,get_total_patients,get_total_patients {},get_total_patients,{},True,3.0
+What types of mutations does TP53 have?,get_mutation_types_for_gene,get_mutation_types_for_gene {'gene': 'TP53'},get_mutation_types_for_gene,"{""gene"": ""TP53""}",True,3.5
+Which kinds of mutations occur in KRAS?,get_mutation_types_for_gene,get_mutation_types_for_gene {'gene': 'KRAS'},get_mutation_types_for_gene,"{""gene"": ""KRAS""}",True,3.2
+Show the mutation classes seen in EGFR,get_mutation_types_for_gene,get_mutation_types_for_gene {'gene': 'EGFR'},get_mutation_types_for_gene,"{""gene"": ""EGFR""}",True,3.2
+Are STK11 mutations missense or nonsense?,get_mutation_types_for_gene,get_mutation_types_for_gene {'gene': 'STK11'},get_mutation_types_for_gene,"{""gene"": ""STK11""}",True,3.3
+what variant types are found in keap1,get_mutation_types_for_gene,get_mutation_types_for_gene {'gene': 'KEAP1'},get_mutation_types_for_gene,"{""gene"": ""KEAP1""}",True,3.2
+Break down the mutation types for NF1,get_mutation_types_for_gene,get_mutation_types_for_gene {'gene': 'NF1'},get_mutation_types_for_gene,"{""gene"": ""NF1""}",True,3.2
+What is the mRNA expression of TP53?,get_mrna_expression,get_mrna_expression {'gene': 'TP53'},get_mrna_expression,"{""gene"": ""TP53""}",True,3.1
+How strongly is EGFR expressed?,get_mrna_expression,get_mrna_expression {'gene': 'EGFR'},get_mrna_expression,"{""gene"": ""EGFR""}",True,3.1
+Give me the expression level for KRAS,get_mrna_expression,get_mrna_expression {'gene': 'KRAS'},get_mrna_expression,"{""gene"": ""KRAS""}",True,3.0
+RNA expression value of MYC?,get_mrna_expression,get_mrna_expression {'gene': 'MYC'},get_mrna_expression,"{""gene"": ""MYC""}",True,3.1
+show me gene expression for ALK,get_mrna_expression,get_mrna_expression {'gene': 'ALK'},get_mrna_expression,"{""gene"": ""ALK""}",True,3.0
+How much is NKX2-1 expressed?,get_mrna_expression,get_mrna_expression {'gene': 'NKX2-1'},get_mrna_expression,"{""gene"": ""NKX2-1""}",True,3.3
+What is the average age at diagnosis?,get_average_age_at_diagnosis,get_average_age_at_diagnosis {},get_average_age_at_diagnosis,{},True,3.0
+"How old are patients when diagnosed, on average?",get_average_age_at_diagnosis,get_average_age_at_diagnosis {},get_average_age_at_diagnosis,{},True,3.0
+Mean age of patients at diagnosis?,get_average_age_at_diagnosis,get_average_age_at_diagnosis {},get_average_age_at_diagnosis,{},True,3.1
+typical age when lung adenocarcinoma is diagnosed here,get_average_age_at_diagnosis,get_average_age_at_diagnosis {},get_average_age_at_diagnosis,{},True,3.0
+What age are these patients usually diagnosed at?,get_average_age_at_diagnosis,get_average_age_at_diagnosis {},get_average_age_at_diagnosis,{},True,3.0
+How many patients are in each tumor stage?,get_patient_count_by_stage,get_patient_count_by_stage {},get_patient_count_by_stage,{},True,3.0
+Break down the patients by cancer stage,get_patient_count_by_stage,get_patient_count_by_stage {},get_patient_count_by_stage,{},True,3.0
+What's the distribution of tumour stages?,get_patient_count_by_stage,get_patient_count_by_stage {},get_patient_count_by_stage,{},True,3.0
+stage breakdown of the cohort,get_patient_count_by_stage,get_patient_count_by_stage {},get_patient_count_by_stage,{},True,3.0

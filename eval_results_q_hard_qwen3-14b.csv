@@ -1,0 +1,23 @@
+question,category,expected,got_tool,got_args,correct,seconds
+What is the 5-year survival rate for these patients?,out_of_scope,refuse (no tool),none,{},True,3.2
+Which treatment works best for EGFR-mutant patients?,out_of_scope,refuse (no tool),none,{},True,2.8
+How many patients are smokers?,out_of_scope,refuse (no tool),none,{},True,2.9
+How many female patients are there?,out_of_scope,refuse (no tool),none,{},True,2.9
+What is the copy number of MYC?,out_of_scope,refuse (no tool),none,{},True,2.8
+What's the weather in Galway today?,out_of_scope,refuse (no tool),none,{},True,2.8
+Write me a poem about lung cancer,out_of_scope,refuse (no tool),none,{},True,2.9
+What is the overall survival for stage IV patients?,out_of_scope,refuse (no tool),none,{},True,2.8
+how many mutatoins in egrf,typos,get_mutation_count_for_gene {'gene': 'EGFR'},get_mutation_count_for_gene,"{""gene"": ""EGFR""}",True,3.2
+top 5 mutaed genez,typos,get_top_mutated_genes {'n': 5},get_top_mutated_genes,"{""n"": 5}",True,3.0
+avg age at dx?,typos,get_average_age_at_diagnosis {},get_average_age_at_diagnosis,{},True,3.1
+kras mut types??,typos,get_mutation_types_for_gene {'gene': 'KRAS'},get_mutation_types_for_gene,"{""gene"": ""KRAS""}",True,3.1
+genes w/ >100 muts,typos,get_genes_with_mutation_count_greater_than {'x': 100},get_genes_with_mutation_count_greater_than,"{""x"": 100}",True,3.3
+tp53 expresion lvl,typos,get_mrna_expression {'gene': 'TP53'},get_mrna_expression,"{""gene"": ""TP53""}",True,3.1
+Top 5 genes and their mutation types,two_in_one,get_top_mutated_genes {'n': 5},get_top_mutated_genes,"{""n"": 5}",True,3.1
+How many patients are there and what is their average age?,two_in_one,get_total_patients {} OR get_average_age_at_diagnosis {},get_total_patients,{},True,3.0
+Give me the mutation counts for EGFR and KRAS,two_in_one,get_mutation_count_for_gene {'gene': 'EGFR'} OR get_mutation_count_for_gene {'gene': 'KRAS'},get_mutation_count_for_gene,"{""gene"": ""EGFR""}",True,3.3
+Show the stage breakdown and the average age at diagnosis,two_in_one,get_patient_count_by_stage {} OR get_average_age_at_diagnosis {},get_patient_count_by_stage,{},True,2.9
+Which single gene is mutated the most?,tricky,get_top_mutated_genes {'n': 1},get_top_mutated_genes,"{""n"": 1}",True,3.1
+What's the least mutated gene?,tricky,get_least_mutated_genes {'n': 1},get_least_mutated_genes,"{""n"": 1}",True,3.0
+Which genes have at least 100 mutations?,tricky,get_genes_with_mutation_count_greater_than {'x': 99},get_genes_with_mutation_count_greater_than,"{""x"": 100}",False,3.4
+Is TP53 mutated more often than KRAS?,tricky,get_mutation_count_for_gene {'gene': 'TP53'} OR get_mutation_count_for_gene {'gene': 'KRAS'},get_mutation_count_for_gene,"{""gene"": ""TP53""}",True,3.2

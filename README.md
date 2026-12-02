@@ -72,3 +72,18 @@ question ──► regex fallback ──match──► SQL query (SQLite) ──
 - Support more than one cancer study
 
 **Author:** Pauras Raut · [LinkedIn](https://www.linkedin.com/in/pauras-raut-369a511aa/)
+
+## Accuracy test
+
+I tested how often the local LLM (Qwen3-14B) picks the right query, using 72 labelled questions (`eval.py`).
+
+| Question set | Before prompt fix | After |
+|---|---|---|
+| 50 standard questions | 50/50 (100%) | 50/50 (100%) |
+| 22 hard questions (out of scope, typos, two-in-one, tricky wording) | 11/22 (50%) | 21/22 (95%) |
+
+**What fixed it:** the model originally had no way to say "I can't answer that", so it forced a query for questions like survival rate. I added a `none` option and clear rules to the prompt, and made the parser read only the first JSON answer when the model returned two.
+
+**Caveat:** the prompt was improved while looking at these questions, so the next step is testing on fresh, unseen ones.
+
+Average answer time: about 3 seconds per question, running locally.

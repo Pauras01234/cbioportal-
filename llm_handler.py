@@ -100,7 +100,17 @@ Response: {"tool":"get_average_age_at_diagnosis","args":{}}
 Query: "Patient count by tumor stage"
 Response: {"tool":"get_patient_count_by_stage","args":{}}
 
-IMPORTANT: Output only the JSON object, nothing else.
+Rules:
+- If the question cannot be answered with these tools (e.g. survival, treatment, smoking,
+  sex, copy number, or anything unrelated to this dataset), respond:
+  {"tool":"none","args":{}}
+- If the question asks for two things, pick the ONE tool for the first thing asked.
+- "At least N" means more than N-1. "The most/least mutated gene" means n = 1.
+
+Query: "What is the survival rate?"
+Response: {"tool":"none","args":{}}
+
+IMPORTANT: Output exactly one JSON object, nothing else.
 /no_think
 """
     )
@@ -119,11 +129,11 @@ IMPORTANT: Output only the JSON object, nothing else.
         # Qwen3 may "think" first inside <think>...</think>: drop that, then keep only the {...} part
         raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.S).strip()
         start = raw.find("{")
-        end = raw.rfind("}") + 1
-        if start == -1 or end == 0:
+        if start == -1:
             logger.warning("LLM returned no JSON: %r", raw[:200])
             return None
-        payload = json.loads(raw[start:end])
+        # Read only the FIRST JSON object, so a reply with two objects doesn't break parsing
+        payload, _ = json.JSONDecoder().raw_decode(raw[start:])
         logger.info("🔍 LLM payload: %r", payload)
         return payload
     except Exception as e:
@@ -145,8 +155,9 @@ def handle_query(raw: str, model: str = DEFAULT_MODEL, timeout: int = 180) -> st
         tool = low.get("tool")
         tool_args = low.get("args", {})
 
-    if not tool:
-        return "🚫 Sorry, I couldn’t find a tool for that query."
+    if not tool or tool == "none":
+        return ("🚫 I can't answer that from this dataset. I can tell you about mutation counts, "
+                "mutation types, mRNA expression, patient numbers, age at diagnosis and tumour stage.")
 
     try:
         if tool == "get_top_mutated_genes":
